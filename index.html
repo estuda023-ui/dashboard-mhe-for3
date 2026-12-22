@@ -1406,8 +1406,22 @@ addEventListener('resize', fit); fit();
   applyPayload(p && p.raw ? p : { raw: SEED, updatedAt: 1, origin: 'demo' }, false);
   (function loop() { tick(); requestAnimationFrame(loop); })();
   Cloud.init();
+
+  // Tenta puxar o dados.xlsx do próprio GitHub Pages ao abrir
+  if (typeof XLSX !== 'undefined') {
+    fetch('./dados.xlsx?t=' + Date.now(), { cache: 'no-store' })
+      .then((res) => (res.ok ? res.arrayBuffer() : null))
+      .then((buf) => {
+        if (!buf) return;
+        const wb = XLSX.read(buf, { type: 'array' });
+        const primeiraAba = wb.SheetNames[0];
+        const linhas = XLSX.utils.sheet_to_json(wb.Sheets[primeiraAba], { header: 1 });
+        if (linhas && linhas.length) {
+          // Se o seu applyPayload aceitar o formato da planilha, descomente e ajuste a linha abaixo:
+          // applyPayload({ raw: linhas, updatedAt: Date.now(), origin: 'github-xlsx' }, true);
+          console.log('dados.xlsx carregado. Linhas:', linhas.length);
+        }
+      })
+      .catch((err) => console.warn('Sem dados.xlsx automático:', err));
+  }
 })();
-</script>
-
-
-</body></html>
